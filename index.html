@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIOS/UEFI - English-Russian Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #667eea;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            background: transparent;
+            perspective: 1000px;
+            height: 250px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flashcard-front {
+            background: white;
+            color: #333;
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .language-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .label-en {
+            background: #667eea;
+            color: white;
+        }
+
+        .label-ru {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .card-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .card-number {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            opacity: 0.6;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill-inner {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .flashcard {
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔧 BIOS/UEFI Flashcards</h1>
+            <p class="subtitle">English ↔ Russian | Click cards to flip</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-text">Cards studied: <span id="studiedCount">0</span>/<span id="totalCount">0</span></div>
+            <div class="progress-fill">
+                <div class="progress-fill-inner" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="flipAll()">🔄 Flip All</button>
+            <button class="btn" onclick="resetAll()">↩️ Reset All</button>
+            <button class="btn" onclick="shuffleCards()">🔀 Shuffle</button>
+        </div>
+
+        <div class="cards-container" id="cardsContainer">
+            <!-- Cards will be inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Flashcard data - English sentences and Russian translations
+        const flashcardsData = [
+            {
+                en: "Enter BIOS Setup by pressing F2 during startup",
+                ru: "Войдите в настройки BIOS, нажав F2 во время запуска"
+            },
+            {
+                en: "The boot order determines which device loads first",
+                ru: "Порядок загрузки определяет, какое устройство загружается первым"
+            },
+            {
+                en: "Enable Secure Boot to protect against malware",
+                ru: "Включите Secure Boot для защиты от вредоносного ПО"
+            },
+            {
+                en: "Disable virtualization if you're not using VMs",
+                ru: "Отключите виртуализацию, если не используете виртуальные машины"
+            },
+            {
+                en: "Update BIOS firmware to fix security vulnerabilities",
+                ru: "Обновите прошивку BIOS для устранения уязвимостей безопасности"
+            },
+            {
+                en: "Set administrator password to prevent unauthorized access",
+                ru: "Установите пароль администратора для предотвращения несанкционированного доступа"
+            },
+            {
+                en: "Check CPU temperature in hardware monitor section",
+                ru: "Проверьте температуру процессора в разделе мониторинга оборудования"
+            },
+            {
+                en: "Adjust fan speed to reduce noise or improve cooling",
+                ru: "Отрегулируйте скорость вентилятора для снижения шума или улучшения охлаждения"
+            },
+            {
+                en: "Save changes before exiting BIOS setup",
+                ru: "Сохраните изменения перед выходом из настроек BIOS"
+            },
+            {
+                en: "Reset BIOS to default settings if system is unstable",
+                ru: "Сбросьте BIOS к настройкам по умолчанию, если система нестабильна"
+            },
+            {
+                en: "Enable UEFI mode for modern operating systems",
+                ru: "Включите режим UEFI для современных операционных систем"
+            },
+            {
+                en: "Disable legacy support for better security",
+                ru: "Отключите поддержку legacy для лучшей безопасности"
+            },
+            {
+                en: "Configure SATA mode as AHCI for SSD drives",
+                ru: "Настройте режим SATA как AHCI для SSD-дисков"
+            },
+            {
+                en: "Check system time and date in BIOS settings",
+                ru: "Проверьте системное время и дату в настройках BIOS"
+            },
+            {
+                en: "Enable TPM for Windows 11 compatibility",
+                ru: "Включите TPM для совместимости с Windows 11"
+            },
+            {
+                en: "Monitor voltage levels to prevent hardware damage",
+                ru: "Контролируйте уровни напряжения для предотвращения повреждения оборудования"
+            },
+            {
+                en: "Disable unused ports to improve security",
+                ru: "Отключите неиспользуемые порты для улучшения безопасности"
+            },
+            {
+                en: "Set boot priority: SSD first, then HDD",
+                ru: "Установите приоритет загрузки: сначала SSD, затем HDD"
+            },
+            {
+                en: "Enable fast boot to reduce startup time",
+                ru: "Включите быструю загрузку для сокращения времени запуска"
+            },
+            {
+                en: "Check RAM speed and timing in BIOS",
+                ru: "Проверьте скорость и тайминги оперативной памяти в BIOS"
+            }
+        ];
+
+        let studiedCards = new Set();
+        let currentCards = [...flashcardsData];
+
+        // Initialize cards
+        function initCards() {
+            const container = document.getElementById('cardsContainer');
+            document.getElementById('totalCount').textContent = currentCards.length;
+            container.innerHTML = '';
+
+            currentCards.forEach((card, index) => {
+                const cardElement = createCard(card, index);
+                container.appendChild(cardElement);
+            });
+        }
+
+        // Create individual card
+        function createCard(card, index) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'flashcard';
+            cardDiv.dataset.index = index;
+            
+            cardDiv.innerHTML = `
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <span class="language-label label-en">English</span>
+                        <p class="card-text">${card.en}</p>
+                        <span class="flip-hint">👆 Click to flip</span>
+                        <span class="card-number">${index + 1}</span>
+                    </div>
+                    <div class="flashcard-back">
+                        <span class="language-label label-ru">Русский</span>
+                        <p class="card-text">${card.ru}</p>
+                        <span class="flip-hint">👆 Click to flip back</span>
+                        <span class="card-number">${index + 1}</span>
+                    </div>
+                </div>
+            `;
+
+            cardDiv.addEventListener('click', function() {
+                this.classList.toggle('flipped');
+                if (this.classList.contains('flipped')) {
+                    studiedCards.add(index);
+                    updateProgress();
+                }
+            });
+
+            return cardDiv;
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const count = studiedCards.size;
+            document.getElementById('studiedCount').textContent = count;
+            const percent = (count / currentCards.length) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        // Flip all cards
+        function flipAll() {
+            const cards = document.querySelectorAll('.flashcard');
+            cards.forEach(card => {
+                if (!card.classList.contains('flipped')) {
+                    setTimeout(() => {
+                        card.classList.add('flipped');
+                    }, Math.random() * 500);
+                }
+            });
+            studiedCards = new Set(currentCards.map((_, i) => i));
+            updateProgress();
+        }
+
+        // Reset all cards
+        function resetAll() {
+            const cards = document.querySelectorAll('.flashcard');
+            cards.forEach(card => {
+                card.classList.remove('flipped');
+            });
+            studiedCards.clear();
+            updateProgress();
+        }
+
+        // Shuffle cards
+        function shuffleCards() {
+            // Fisher-Yates shuffle
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+            studiedCards.clear();
+            initCards();
+            updateProgress();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === ' ') {
+                e.preventDefault();
+                const cards = document.querySelectorAll('.flashcard');
+                cards.forEach(card => card.classList.toggle('flipped'));
+            }
+        });
+
+        // Initialize on load
+        window.onload = function() {
+            initCards();
+        };
+    </script>
+</body>
+</html>
